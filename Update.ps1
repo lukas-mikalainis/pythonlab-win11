@@ -105,7 +105,7 @@ try {
     $user = [Security.Principal.WindowsIdentity]::GetCurrent()
     if ($user.IsSystem -or ([Security.Principal.WindowsPrincipal]$user).IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) { throw 'Use an unelevated user session.' }
     if (![Environment]::Is64BitProcess -or $env:PROCESSOR_ARCHITECTURE -ne 'AMD64') { throw 'Use x64 Windows PowerShell.' }
-    if ((Get-Content -LiteralPath "$root\pilot.txt" -Raw).Trim() -ne 'PythonLabPilot-1.2') { throw 'Install PythonLab 1.2 first.' }
+    if ((Get-Content -LiteralPath "$root\pilot.txt" -Raw).Trim() -ne 'PythonLabPilot-1.2.1') { throw 'Install PythonLab 1.2.1 first.' }
     $mutex = [Threading.Mutex]::new($false, "Global\PythonLab-Pilot-$($user.User.Value)")
     try { $locked = $mutex.WaitOne(0) } catch [Threading.AbandonedMutexException] { $locked = $true }
     if (!$locked) { throw 'PythonLab is already running.' }
@@ -116,7 +116,15 @@ try {
         Write-PilotLog 'Cleanup approval cleared.'
         exit 0
     }
-    if (!(Get-AppxPackage -Name PythonSoftwareFoundation.PythonManager) -or !(Test-Path -LiteralPath $manager -PathType Leaf)) { throw 'Python Install Manager or pymanager.exe unavailable.' }
+    $package = Get-AppxPackage -Name PythonSoftwareFoundation.PythonManager -ErrorAction Stop
+    if (!$package -and $Scheduled -and !(Test-Path -LiteralPath $manager -ErrorAction Stop)) {
+        Write-PilotLog 'Manager missing. Rechecking before removing PythonLab.'
+        Start-Sleep -Seconds 10
+        & "$root\Uninstall.ps1" -ManagerMissing
+        if ($LASTEXITCODE -ne 0) { throw 'Automatic uninstall declined or failed.' }
+        exit 0
+    }
+    if (!$package -or !(Test-Path -LiteralPath $manager -PathType Leaf)) { throw 'Python Install Manager or pymanager.exe unavailable.' }
     if ($PSCmdlet.ParameterSetName -eq 'Approve') {
         if (Test-Path -LiteralPath $approval) { throw 'Cancel the pending approval first.' }
         $last = Get-Content -LiteralPath $state -Raw | ConvertFrom-Json
@@ -149,7 +157,7 @@ try {
     $version = Confirm-PilotRuntime $runtimeId $target
     $cleanup = 'not-requested'
     if ($Scheduled) { $cleanup = Invoke-ApprovedRemoval $runtimeId ([version]$version) }
-    [pscustomobject]@{package='1.2';version=$version;runtime=$runtimeId;checked=(Get-Date -Format o);cleanup=$cleanup} | ConvertTo-Json | Set-Content -LiteralPath "$state.tmp" -Encoding UTF8
+    [pscustomobject]@{package='1.2.1';version=$version;runtime=$runtimeId;checked=(Get-Date -Format o);cleanup=$cleanup} | ConvertTo-Json | Set-Content -LiteralPath "$state.tmp" -Encoding UTF8
     Move-Item -LiteralPath "$state.tmp" -Destination $state -Force
     Write-PilotLog "SUCCESS Python $version"
     exit 0

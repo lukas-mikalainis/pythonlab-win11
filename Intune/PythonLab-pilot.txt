@@ -1,4 +1,4 @@
-PythonLab Pilot 1.2   /   Windows 11 x64   /   Vartotojo kontekstas
+PythonLab Pilot 1.2.1   /   Windows 11 x64   /   Vartotojo kontekstas
 
 1. Atskirai priskirk „Python Install Manager“
 Naudok „Microsoft Store app (new)“ ir leidėją „Python Software Foundation“.
@@ -11,9 +11,15 @@ nepriklausomas programas, diegimo eiliškumas negarantuojamas.
 
 2. Sukurk „Windows app (Win32)“
 App package file          PythonLab-Pilot.intunewin
-Name                      PythonLab Pilot 1.2
+Name                      PythonLab Pilot 1.2.1
 Install behavior          User
 Requirements              x64, Windows 11
+Additional requirement    Script > Require-Manager.ps1
+Run as 32-bit on x64      No
+Use logged on credentials Yes
+Output data type          Integer
+Operator                  Equals
+Value                     1
 Install command
 powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ".\Install.ps1"
 Uninstall command
@@ -24,8 +30,9 @@ Assignment                Available for enrolled devices arba Required
 Return codes              0 sėkmė, 1 klaida
 
 Paketą sudaro tik Install.ps1, Update.ps1 ir Uninstall.ps1.
-Detect.ps1 įkeliamas atskirai. Atnaujinant 1.0 arba 1.1 pakeisk paketą,
-abi komandas ir aptikimo skriptą. Ankstesnės užduoties trinti nereikia.
+Detect.ps1 ir Require-Manager.ps1 įkelk atskirai. Atnaujindamas 1.2 pakeisk
+paketą, Detect.ps1 ir pridėk naują diegimo sąlygą. Senesnėms versijoms
+pakeisk ir abi komandas. Ankstesnės užduoties trinti nereikia.
 Nenaudok SYSTEM arba pakeltų teisių. Jei Intune komanda pradeda veikti
 32 bitų PowerShell procese, diegimas ir pašalinimas patys pasileidžia
 per Sysnative ir grąžina 64 bitų proceso išėjimo kodą. Kasdienė užduotis
@@ -42,6 +49,18 @@ neparodo kiekvienos patikros būsenos. Tikrink LastTaskResult, įrašo laiką
 ir %LOCALAPPDATA%\PythonLabPilot\history.log. Prieš pašalinimą išsisaugok
 reikiamus įrašus. Prisijungus vartotojui patikra suplanuota kasdien 12 val.
 vietos laiku. Numatyti du pakartojimai kas 30 min. po klaidos.
+
+4. Kai „Manager“ pašalintas
+Užduočiai dukart per 10 sekundžių tarpą patvirtinus, kad nėra nei vartotojo
+„Manager“ paketo, nei pymanager.exe, ji išregistruojama. Pašalinami tik
+„PythonLab“ failai ir žurnalas. Python versijos išlieka. Vien tinklo klaida,
+neveikiantis pseudonimas arba klaida tikrinant paketą šalinimo nesukelia.
+Require-Manager.ps1 grąžina 1 (stdout) tik su veikiančia diegimo sąlyga.
+Be „Manager“ grąžina 0 (stdout), todėl reikalavimas netenkinamas.
+Abiem atvejais sėkmingos užklausos proceso kodas 0. Užklausos klaidos kodas 1.
+Jei nebenori nė vienos programos, panaikink abiejų Required priskyrimus ir
+patikrink Win32 priklausomybes, kad „Intune“ jų vėl neįdiegtų.
+1.2 ir senesnėse versijose automatinio pašalinimo nėra.
 
 Senesnių šakų šalinimas išjungtas, kol vartotojas aiškiai patvirtina
 vieną tikslų diegimą pagal README. Įprastas diegimas šakų nešalina.
