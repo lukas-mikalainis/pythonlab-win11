@@ -1,0 +1,73 @@
+PythonLab Pilot 1.0   /   Windows 11 x64   /   2026-12-15
+
+VIENAS KOMPIUTERIS
+1. Išskleisk PythonLab-Win11.zip. Failai turi likti kartu.
+2. Prisijunk kaip darbuotojas, kuriam reikia Python. Paleisk Install.cmd
+   įprastai, be „Run as administrator“. Palauk READY. Jei programų vykdymą
+   riboja įmonės politika, naudok administratoriaus patvirtintą paketą.
+3. Atidaryk naują Windows PowerShell langą. Patikrink įdiegtas versijas
+   ir atskirai pažiūrėk, ką pagal nutylėjimą paleidžia terminalas.
+   pymanager list --only-managed
+   python --version
+   Get-Content "$env:LOCALAPPDATA\PythonLabPilot\history.log" -Tail 10
+
+UŽDUOTIES PATIKRA DABAR
+PowerShell lange paleisk šias dvi eilutes.
+   $name = 'PythonLab-Pilot-' + [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
+   Start-ScheduledTask -TaskName $name
+Palauk, kol užduoties būsena taps Ready. Tada patikrink rezultatą.
+   Get-ScheduledTask -TaskName $name | Select-Object State
+   Get-ScheduledTaskInfo -TaskName $name | Format-List LastRunTime,LastTaskResult,NextRunTime
+   Get-Content "$env:LOCALAPPDATA\PythonLabPilot\history.log" -Tail 10
+Po vykdymo 0 ir naujas SUCCESS įrašas reiškia sėkmę. Already current
+reiškia, kad naujinimo nereikėjo. Bandymui nereikia rankomis diegti senos
+versijos darbuotojo kompiuteryje. Uninstall.cmd pašalins užduotį ir jos
+vietinius failus, įskaitant žurnalą. Python ir Manager išliks.
+
+DAUG KOMPIUTERIŲ PER INTUNE
+Išskleisk PythonLab-Intune.zip. Naudok organizacijos testinę vartotojų
+grupę ir per Intune valdomus Windows 11 x64 kompiuterius.
+Apps > All apps > Create > Windows app (Win32)
+  App package file       PythonLab-Pilot.intunewin
+  Name                   PythonLab Pilot 1.0
+  Install command        Install.cmd /quiet
+  Uninstall command      Uninstall.cmd /quiet
+  Install behavior       User
+  Requirements           x64, Windows 11 arba naujesnė Windows 11 laida
+  Detection rules        Use a custom detection script > Detect.ps1
+  Run as 32-bit          No
+  Assignment             Available for enrolled devices (Company Portal)
+Pasirinkus Required vietoje Available, diegimas priskirtiems vartotojams
+pradedamas automatiškai. Pirmiausia patikrink diegimą, užduoties rezultatą
+ir pašalinimą bandomojoje grupėje. Tik tada plėsk priskyrimą. Intune būsenos nerodo
+kiekvieno vėlesnio vietinio atnaujinimo rezultato.
+Detect.ps1 tikrina vietinius komponentus ir paskutinę patvirtintą versiją.
+Jis nelygina jos su interneto katalogu. Jei klientas reikalauja pasirašytų
+skriptų, prieš pakavimą juos turi pasirašyti organizacija.
+Naudok standartinius vartotojus. Jei Intune paleidžia diegimą pakeltomis
+teisėmis, skriptas sustoja. Vien Entra registered įrenginiams Microsoft
+nurodo System kontekstą, šis User paketas jiems netinka.
+
+KĄ DARO PAKETAS
+Jei Manager nėra, bandoma įdiegti per oficialų python.org .appinstaller.
+Reikalinga interneto prieiga, veikiantis App Installer ir leidimas vykdyti
+PowerShell, registruoti užduotis bei paleisti pymanager.exe.
+Pasirenkama stabili CPython x64 versija pagal „Manager“ default nustatymą.
+Įmonės nustatymai gali apriboti šaką. Nauja šaka gali pakeisti numatytąjį
+Python. Kitų šakų paketas nešalina ir negarantuoja jų saugumo pataisų.
+Kasdien 12 val. vietos laiku užduotis veikia prisijungus vartotojui.
+Numatyta paleisti praleidus laiką ir po klaidos pakartoti iki 2 kartų
+kas 30 min. Nereikia Intune Remediations. Tai nėra Supersedence.
+Vietinio žurnalo kelias yra %LOCALAPPDATA%\PythonLabPilot\history.log.
+
+BANDYMO RIBOS
+VM su esamu Manager 26.5 ir Python 3.15.3 patikrinti Install.cmd, aptikimas,
+užduotis ir pašalinimas. Intune aplinkoje ir visiškai švariame vartotojo
+profilyje šis paketas netikrintas. Ankstesnė demonstracija su 3.14.11
+šalinimu buvo atskiras eksperimentas. Jį kartok tik atskiroje bandymų VM.
+Jei kompiuteriai nevaldomi per Intune, tą patį ZIP galima pateikti vidiniame
+portale arba naudoti jau turimą programų platinimo įrankį vartotojo teisėmis.
+
+Dokumentacija
+https://learn.microsoft.com/en-us/intune/app-management/deployment/add-win32
+https://docs.python.org/3/using/windows.html
