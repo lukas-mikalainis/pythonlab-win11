@@ -1,5 +1,9 @@
 $ErrorActionPreference = 'Stop'
 try {
+    if (![Environment]::Is64BitProcess -and [Environment]::Is64BitOperatingSystem) {
+        & "$env:SystemRoot\Sysnative\WindowsPowerShell\v1.0\powershell.exe" -NoProfile -NonInteractive -ExecutionPolicy Bypass -File $PSCommandPath
+        exit $LASTEXITCODE
+    }
     $id = [Security.Principal.WindowsIdentity]::GetCurrent()
     if ($id.IsSystem) { throw 'User context required.' }
     $root = Join-Path $env:LOCALAPPDATA 'PythonLabPilot'
@@ -11,8 +15,8 @@ try {
         Unregister-ScheduledTask -TaskName $taskName -TaskPath '\' -Confirm:$false
     }
     $mark = Join-Path $root 'pilot.txt'
-    if ((Test-Path -LiteralPath $mark) -and (Get-Content $mark -Raw).Trim() -eq 'PythonLabPilot-1.1') {
-        foreach ($file in 'Update.ps1','last-success.json','last-success.json.tmp','manager.txt','history.log','history.log.old','pilot.txt') {
+    if ((Test-Path -LiteralPath $mark) -and (Get-Content $mark -Raw).Trim() -in @('PythonLabPilot-1.0','PythonLabPilot-1.1','PythonLabPilot-1.2')) {
+        foreach ($file in 'Update.ps1','last-success.json','last-success.json.tmp','manager.txt','history.log','history.log.old','cleanup.json','cleanup.json.tmp','pilot.txt') {
             $p = Join-Path $root $file
             if (Test-Path $p -PathType Leaf) { Remove-Item -LiteralPath $p -Force }
         }

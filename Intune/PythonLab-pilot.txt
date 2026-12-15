@@ -1,79 +1,51 @@
-PythonLab Pilot 1.1   /   Windows 11 x64   /   2026-12-15
+PythonLab Pilot 1.2   /   Windows 11 x64   /   Vartotojo kontekstas
 
-1.1 paleidžia diegimo, naujinimo ir pašalinimo PowerShell procesus
-su -ExecutionPolicy Bypass. Nuolatiniai nustatymai nesikeičia.
-Group Policy ir programų vykdymo taisyklės išlieka. Aptikimo skriptui
-taikomi atskiri Intune nustatymai. Atnaujinant 1.0 versiją naudok
-naują paketą ir naują Detect.ps1. Ankstesnės užduoties trinti nereikia.
+1. Atskirai priskirk „Python Install Manager“
+Naudok „Microsoft Store app (new)“ ir leidėją „Python Software Foundation“.
+Priskirk „Required“ bandomajai vartotojų grupei. Prieš platindamas PythonLab
+įsitikink, kad naudotojo profilyje užregistruotas PythonSoftwareFoundation.PythonManager
+ir veikia pymanager.exe. „Store“ programos negalima įtraukti į Win32
+„Dependencies“. Jei organizacija platina „Manager“ kaip atskirą Win32
+programą, galima naudoti Win32 priklausomybę. Vienu metu priskyrus dvi
+nepriklausomas programas, diegimo eiliškumas negarantuojamas.
 
-VIENAS KOMPIUTERIS
-1. Išskleisk PythonLab-Win11.zip. Failai turi likti kartu.
-2. Prisijunk kaip darbuotojas, kuriam reikia Python. Paleisk Install.cmd
-   įprastai, be „Run as administrator“. Palauk READY. Jei programų vykdymą
-   riboja įmonės politika, naudok administratoriaus patvirtintą paketą.
-3. Atidaryk naują Windows PowerShell langą. Patikrink įdiegtas versijas
-   ir atskirai pažiūrėk, ką pagal nutylėjimą paleidžia terminalas.
-   pymanager list --only-managed
-   python --version
-   Get-Content "$env:LOCALAPPDATA\PythonLabPilot\history.log" -Tail 10
+2. Sukurk „Windows app (Win32)“
+App package file          PythonLab-Pilot.intunewin
+Name                      PythonLab Pilot 1.2
+Install behavior          User
+Requirements              x64, Windows 11
+Install command
+powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ".\Install.ps1"
+Uninstall command
+powershell.exe -NoProfile -NonInteractive -ExecutionPolicy Bypass -File ".\Uninstall.ps1"
+Detection rules           Use a custom detection script > Detect.ps1
+Run as 32-bit on x64      No
+Assignment                Available for enrolled devices arba Required
+Return codes              0 sėkmė, 1 klaida
 
-UŽDUOTIES PATIKRA DABAR
-PowerShell lange paleisk šias dvi eilutes.
-   $name = 'PythonLab-Pilot-' + [Security.Principal.WindowsIdentity]::GetCurrent().User.Value
-   Start-ScheduledTask -TaskName $name
-Palauk, kol užduoties būsena taps Ready. Tada patikrink rezultatą.
-   Get-ScheduledTask -TaskName $name | Select-Object State
-   Get-ScheduledTaskInfo -TaskName $name | Format-List LastRunTime,LastTaskResult,NextRunTime
-   Get-Content "$env:LOCALAPPDATA\PythonLabPilot\history.log" -Tail 10
-Po vykdymo 0 ir naujas SUCCESS įrašas reiškia sėkmę. Already current
-reiškia, kad naujinimo nereikėjo. Bandymui nereikia rankomis diegti senos
-versijos darbuotojo kompiuteryje. Uninstall.cmd pašalins užduotį ir jos
-vietinius failus, įskaitant žurnalą. Python ir Manager išliks.
+Paketą sudaro tik Install.ps1, Update.ps1 ir Uninstall.ps1.
+Detect.ps1 įkeliamas atskirai. Atnaujinant 1.0 arba 1.1 pakeisk paketą,
+abi komandas ir aptikimo skriptą. Ankstesnės užduoties trinti nereikia.
+Nenaudok SYSTEM arba pakeltų teisių. Jei Intune komanda pradeda veikti
+32 bitų PowerShell procese, diegimas ir pašalinimas patys pasileidžia
+per Sysnative ir grąžina 64 bitų proceso išėjimo kodą. Kasdienė užduotis
+naudoja 64 bitų Windows PowerShell. Bypass taikomas tik konkrečiam procesui.
+Jei reikalaujama parašų, pasirašyk skriptus ir iš naujo sukurk paketą.
 
-DAUG KOMPIUTERIŲ PER INTUNE
-Išskleisk PythonLab-Intune.zip. Naudok organizacijos testinę vartotojų
-grupę ir per Intune valdomus Windows 11 x64 kompiuterius.
-Apps > All apps > Create > Windows app (Win32)
-  App package file       PythonLab-Pilot.intunewin
-  Name                   PythonLab Pilot 1.1
-  Install command        Install.cmd /quiet
-  Uninstall command      Uninstall.cmd /quiet
-  Install behavior       User
-  Requirements           x64, Windows 11 arba naujesnė Windows 11 laida
-  Detection rules        Use a custom detection script > Detect.ps1
-  Run as 32-bit          No
-  Assignment             Available for enrolled devices (Company Portal)
-Pasirinkus Required vietoje Available, diegimas priskirtiems vartotojams
-pradedamas automatiškai. Pirmiausia patikrink diegimą, užduoties rezultatą
-ir pašalinimą bandomojoje grupėje. Tik tada plėsk priskyrimą. Intune būsenos nerodo
-kiekvieno vėlesnio vietinio atnaujinimo rezultato.
-Detect.ps1 tikrina vietinius komponentus ir paskutinę patvirtintą versiją.
-Jis nelygina jos su interneto katalogu. Jei klientas reikalauja pasirašytų
-skriptų, prieš pakavimą juos turi pasirašyti organizacija.
-Naudok standartinius vartotojus. Jei Intune paleidžia diegimą pakeltomis
-teisėmis, skriptas sustoja. Vien Entra registered įrenginiams Microsoft
-nurodo System kontekstą, šis User paketas jiems netinka.
+3. Patikrink rezultatą
+Trūkstant „Manager“ arba pymanager.exe, diegimas baigiasi kodu 1.
+Pašalinimas nepriklauso nuo „Manager“. Jis pašalina tik vartotojo PythonLab
+užduotį ir paketo failus. Python versijos ir „Manager“ lieka kompiuteryje.
+Aptikimas tikrina 1.2 žymą, paskutinės sėkmės duomenis, Python failą,
+„Manager“, vykdomąjį failą ir kasdienę užduotį. Intune aptikimo rezultatas
+neparodo kiekvienos patikros būsenos. Tikrink LastTaskResult, įrašo laiką
+ir %LOCALAPPDATA%\PythonLabPilot\history.log. Prieš pašalinimą išsisaugok
+reikiamus įrašus. Prisijungus vartotojui patikra suplanuota kasdien 12 val.
+vietos laiku. Numatyti du pakartojimai kas 30 min. po klaidos.
 
-KĄ DARO PAKETAS
-Jei Manager nėra, bandoma įdiegti per oficialų python.org .appinstaller.
-Reikalinga interneto prieiga, veikiantis App Installer ir leidimas vykdyti
-PowerShell, registruoti užduotis bei paleisti pymanager.exe.
-Pasirenkama stabili CPython x64 versija pagal „Manager“ default nustatymą.
-Įmonės nustatymai gali apriboti šaką. Nauja šaka gali pakeisti numatytąjį
-Python. Kitų šakų paketas nešalina ir negarantuoja jų saugumo pataisų.
-Kasdien 12 val. vietos laiku užduotis veikia prisijungus vartotojui.
-Numatyta paleisti praleidus laiką ir po klaidos pakartoti iki 2 kartų
-kas 30 min. Nereikia Intune Remediations. Tai nėra Supersedence.
-Vietinio žurnalo kelias yra %LOCALAPPDATA%\PythonLabPilot\history.log.
+Senesnių šakų šalinimas išjungtas, kol vartotojas aiškiai patvirtina
+vieną tikslų diegimą pagal README. Įprastas diegimas šakų nešalina.
+Testuok priskyrimą, naudotojo kontekstą ir aptikimą mažoje Intune grupėje.
 
-BANDYMO RIBOS
-VM su esamu Manager 26.5 ir Python 3.15.3 patikrinti Install.cmd, aptikimas,
-užduotis ir pašalinimas. Intune aplinkoje ir visiškai švariame vartotojo
-profilyje šis paketas netikrintas. Ankstesnė demonstracija su 3.14.11
-šalinimu buvo atskiras eksperimentas. Jį kartok tik atskiroje bandymų VM.
-Jei kompiuteriai nevaldomi per Intune, tą patį ZIP galima pateikti vidiniame
-portale arba naudoti jau turimą programų platinimo įrankį vartotojo teisėmis.
-
-Dokumentacija
 https://learn.microsoft.com/en-us/intune/app-management/deployment/add-win32
 https://docs.python.org/3/using/windows.html
