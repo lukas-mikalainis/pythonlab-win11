@@ -55,7 +55,7 @@ try {
     if ($exe -ne (Join-Path $env:LOCALAPPDATA "Python\$runtimeId\python.exe")) { throw 'Unexpected Python install directory.' }
     $version = & $exe -I -S -c 'import platform,ssl,sqlite3,venv;print(platform.python_version())'
     if ($LASTEXITCODE -ne 0 -or $version -ne $current[0].'sort-version') { throw 'Interpreter check failed.' }
-    [pscustomobject]@{package='1.0';version=$version;runtime=$runtimeId;checked=(Get-Date -Format o)} | ConvertTo-Json | Set-Content -LiteralPath "$state.tmp" -Encoding UTF8
+    [pscustomobject]@{package='1.1';version=$version;runtime=$runtimeId;checked=(Get-Date -Format o)} | ConvertTo-Json | Set-Content -LiteralPath "$state.tmp" -Encoding UTF8
     Move-Item -LiteralPath "$state.tmp" -Destination $state -Force
     Write-PilotLog "SUCCESS Python $version"
     exit 0

@@ -1,4 +1,4 @@
-# PythonLab Pilot · Windows 11 x64
+# PythonLab Pilot 1.1 · Windows 11 x64
 
 Vieno vartotojo „Python“ diegimo ir naujinimo bandymas. Automatinę patikrą kasdien 12 val. vykdo „Windows Task Scheduler“, kai vartotojas prisijungęs. VM pakanka interneto ir įprastos „Windows“ paskyros. „Intune“ ir „Git“ nereikia.
 
@@ -6,7 +6,7 @@ Vieno vartotojo „Python“ diegimo ir naujinimo bandymas. Automatinę patikrą
 
 1. Jei norėsi bandymą pakartoti, prieš diegimą išsaugok VM būseną.
 2. VM naršyklėje atidaryk šią saugyklą ir rinkis **Code → Download ZIP**. Jei saugykla privati, prisijunk prie „GitHub“ arba atsisiųsk ZIP pagrindiniame kompiuteryje ir perkelk į VM.
-3. Peržiūrėk skriptus. Jei „Windows“ pažymėjo patikimą ZIP kaip atsisiųstą iš interneto, prieš išskleisdamas atidaryk **Properties → Unblock → Apply**. Jei organizacijos politika reikalauja parašo, naudok jos patvirtintą paketą.
+3. Patikrink, kad ZIP gavai iš šios saugyklos. 1.1 versijos diegikliui rankiniu būdu atblokuoti ZIP nereikia, jei organizacijos politika leidžia šiuos skriptus.
 4. Pasirink **Extract All**. Išskleistame aplanke dukart spustelėk **Install.cmd** įprastomis vartotojo teisėmis. Palauk, kol pasirodys **READY**.
 5. Naujame „Windows PowerShell“ lange patikrink rezultatą.
 
@@ -34,6 +34,12 @@ Get-Content "$env:LOCALAPPDATA\PythonLabPilot\history.log" -Tail 12
 ```
 
 Rezultatas `0` ir naujas `SUCCESS` įrašas patvirtina sėkmę. Švariame kompiuteryje diegiklis iš karto įdiegia aktualią versiją, todėl pakartotinis paleidimas paprastai parodys `Already current`. Tai patvirtina patikrą. Tikrą atnaujinimą įrodo pasikeitusi versija.
+
+## 1.0 versijos atnaujinimas
+
+Išskleisk naują ZIP į atskirą aplanką ir paleisk naują **Install.cmd** ta pačia vartotojo paskyra. Jis atnaujins vietinį skriptą ir perregistruos tą pačią užduotį. Vien atsisiųsti naujus failus nepakanka.
+
+Diegimas, pirminė patikra, kasdienė užduotis ir pašalinimas naudoja PowerShell parametrą `-ExecutionPolicy Bypass` tik paleistam procesui. Sistemos ir vartotojo politikos nekeičiamos. Organizacijos grupės politikos ir programų vykdymo apribojimai išlieka. „Intune“ aptikimo skriptą vykdo pats „Intune“ agentas pagal jo nustatymus.
 
 ## Ką keičia skriptai
 

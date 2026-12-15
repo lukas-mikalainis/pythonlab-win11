@@ -1,4 +1,10 @@
-PythonLab Pilot 1.0   /   Windows 11 x64   /   2026-12-15
+PythonLab Pilot 1.1   /   Windows 11 x64   /   2026-12-15
+
+1.1 paleidžia diegimo, naujinimo ir pašalinimo PowerShell procesus
+su -ExecutionPolicy Bypass. Nuolatiniai nustatymai nesikeičia.
+Group Policy ir programų vykdymo taisyklės išlieka. Aptikimo skriptui
+taikomi atskiri Intune nustatymai. Atnaujinant 1.0 versiją naudok
+naują paketą ir naują Detect.ps1. Ankstesnės užduoties trinti nereikia.
 
 VIENAS KOMPIUTERIS
 1. Išskleisk PythonLab-Win11.zip. Failai turi likti kartu.
@@ -29,7 +35,7 @@ Išskleisk PythonLab-Intune.zip. Naudok organizacijos testinę vartotojų
 grupę ir per Intune valdomus Windows 11 x64 kompiuterius.
 Apps > All apps > Create > Windows app (Win32)
   App package file       PythonLab-Pilot.intunewin
-  Name                   PythonLab Pilot 1.0
+  Name                   PythonLab Pilot 1.1
   Install command        Install.cmd /quiet
   Uninstall command      Uninstall.cmd /quiet
   Install behavior       User
